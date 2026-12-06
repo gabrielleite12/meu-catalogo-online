@@ -88,6 +88,9 @@ export async function importFiles(input: { storeId: string; mode: "each" | "grou
     }));
     // inserção em lote: uma consulta para os produtos e outra para as fotos
     const { data: created, error } = await supabase.from("products").insert(rows).select("id,position");
+    if (error?.message.includes("limite_produtos")) {
+      return { error: "Seu plano chegou ao limite de produtos. Faça upgrade na aba Plano e Bot para cadastrar mais." };
+    }
     if (error || !created) return { error: error?.message ?? "Erro ao criar produtos." };
     const byPos = new Map(created.map((c) => [c.position, c.id]));
     const imgs = groups.flatMap((g, gi) => g.map((f, i) => ({ product_id: byPos.get(pos + gi)!, drive_file_id: f.id, position: i })));
