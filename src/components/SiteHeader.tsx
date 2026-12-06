@@ -30,6 +30,8 @@ export default async function SiteHeader() {
       <nav>
         <Link href="/">Buscar lojas</Link>
         <Link href="/ajuda">Como funciona</Link>
+        <Link href="/gauss">Gauss Bot</Link>
+        <Link href="/planos">Planos</Link>
       </nav>
       {user ? (
         <details className="menu">
