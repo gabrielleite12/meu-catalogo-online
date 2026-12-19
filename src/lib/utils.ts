@@ -11,6 +11,7 @@ export type Store = {
   category: string | null; whatsapp: string | null; city: string | null;
   payment_methods: string[]; delivery_methods: string[]; published: boolean; logo_url: string | null;
   shipping_add_to_total: boolean; pickup_enabled: boolean;
+  business_type?: "produtos" | "alimentos" | "servicos"; booking_mode?: "anunciar" | "whatsapp"; // migração 016
 };
 export type Variant = { id: string; product_id: string; name: string; sku: string | null; price: number | null; stock: number | null; active: boolean; position: number; barcode: string | null; image_file_id: string | null };
 export type Template = { id: string; store_id: string | null; name: string; options: string[] };
@@ -21,6 +22,7 @@ export type Product = {
   sku: string | null; product_variants: Variant[];
   category: string | null; subcategory: string | null; tags: string[]; barcode: string | null; low_stock_alert: number | null;
   hide_when_out: boolean; auto_hidden: boolean;
+  kind?: "produto" | "preparado" | "combo" | "servico"; duration_min?: number | null; price_from?: boolean; // migração 016
 };
 
 export const csvList = (t: string) => [...new Set(t.split(",").map((x) => x.trim()).filter(Boolean))];

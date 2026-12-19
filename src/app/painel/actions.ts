@@ -5,6 +5,7 @@ import { after } from "next/server";
 import { supabaseServer } from "@/lib/supabase/server";
 import { nameFromFile } from "@/lib/google";
 import { slugify, csvList, safeNext } from "@/lib/utils";
+import { RESERVED_SLUGS } from "@/lib/slugs";
 import { orderErrorMessage } from "@/lib/orders";
 import { notifyOrder } from "@/lib/notify";
 import { saveProductForm, num } from "@/lib/products";
@@ -27,6 +28,7 @@ export async function saveStore(_: unknown, fd: FormData): Promise<{ error?: str
   const slug = slugify(String(fd.get("slug") || name));
   if (!name) return { error: "Informe o nome da loja." };
   if (slug.length < 3) return { error: "O endereço precisa ter ao menos 3 letras." };
+  if (RESERVED_SLUGS.has(slug)) return { error: "Esse endereço é usado pelo próprio site. Escolha outro (ex.: acrescente o nome da sua cidade)." };
   const logo = String(fd.get("logo_url") ?? "");
   const row = {
     name,

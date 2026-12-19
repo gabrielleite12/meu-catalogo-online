@@ -5,11 +5,15 @@ import { brl, imgUrl, type Product, type Rating, type Review } from "@/lib/utils
 import { Stars } from "@/components/Stars";
 import { avail, parseVariants, priceLabel, priceOf, soldOut, stockText } from "@/lib/catalog";
 import { useStoreCart } from "@/components/StoreCart";
+import { whatsappLink } from "@/lib/orders";
+import { fmtQty } from "@/lib/gestao/calc";
 
-type StoreLite = { slug: string; name: string; logo_url: string | null; payment_methods: string[]; delivery_methods: string[] };
+type StoreLite = { slug: string; name: string; logo_url: string | null; payment_methods: string[]; delivery_methods: string[]; whatsapp?: string | null; booking?: boolean };
+export type RecipeLine = { name: string; qty: number; unit: string };
+const dur = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ""}` : `${m} min`);
 
-export default function ProductView({ store, product: p, rating, reviews, related }: {
-  store: StoreLite; product: Product; rating: Rating | null; reviews: Review[]; related: Product[];
+export default function ProductView({ store, product: p, rating, reviews, related, recipe = [] }: {
+  store: StoreLite; product: Product; rating: Rating | null; reviews: Review[]; related: Product[]; recipe?: RecipeLine[];
 }) {
   const cart = useStoreCart();
   const info = useMemo(() => parseVariants(p), [p]);
@@ -101,7 +105,7 @@ export default function ProductView({ store, product: p, rating, reviews, relate
             {rating ? <a href="#avaliacoes"><Stars value={rating.avg_rating} count={rating.total} /></a> : <small className="muted">Sem avaliações</small>}
             {p.sku && <small className="muted">Cód. {p.sku}</small>}
           </div>
-          <div className="pprice"><b>{ready && price != null ? brl(price) : priceLabel(p)}</b></div>
+          <div className="pprice"><b>{ready && price != null ? (p.price_from && info.kind === "none" ? "a partir de " : "") + brl(price) : priceLabel(p)}</b>{p.kind === "servico" && p.duration_min ? <small className="muted"> · ⏱ {dur(p.duration_min)}</small> : null}</div>
           {(p.tags.length > 0) && <div className="chips">{p.tags.map((t) => <span className="chip" key={t}>#{t}</span>)}</div>}
 
           {info.kind === "two" && (
@@ -146,6 +150,12 @@ export default function ProductView({ store, product: p, rating, reviews, relate
           </div>
 
           <Buy />
+          {p.kind === "servico" && store.booking && store.whatsapp && (
+            <a className="btn whats block" style={{ marginTop: 10 }} target="_blank" rel="noreferrer"
+              href={whatsappLink(store.whatsapp, `Olá! Quero marcar um horário: ${p.name}${p.duration_min ? ` (${dur(p.duration_min)})` : ""}. Quais dias e horários vocês têm?`)}>
+              📅 Marcar horário no WhatsApp
+            </a>
+          )}
           {toast && <div className="toast" role="status">✓ Adicionado ao pedido <button className="link" onClick={cart.openCart}>Ver pedido</button></div>}
 
           <div className="shipinfo">
@@ -176,6 +186,14 @@ export default function ProductView({ store, product: p, rating, reviews, relate
       </div>
 
       {p.description && (<section className="psec"><h2>Descrição</h2><p className="pdesc">{p.description}</p></section>)}
+      {recipe.length > 0 && (
+        <section className="psec" aria-label={p.kind === "servico" ? "O que usamos" : "O que leva"}>
+          <h2>{p.kind === "servico" ? "O que usamos" : "O que leva"}</h2>
+          <ul className="recipe">
+            {recipe.map((l, i) => <li key={`${l.name}-${i}`}><span>{l.name}</span><b>{fmtQty(l.qty)} {l.unit}</b></li>)}
+          </ul>
+        </section>
+      )}
 
       <section id="avaliacoes" className="psec">
         <h2>Avaliações do produto</h2>

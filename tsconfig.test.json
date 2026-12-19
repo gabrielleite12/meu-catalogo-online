@@ -1,0 +1,20 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "outDir": ".test-build",
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "incremental": false,
+    "isolatedModules": false,
+    "plugins": []
+  },
+  "include": [
+    "src/lib/gestao/*.ts",
+    "src/lib/qr.ts",
+    "src/lib/qr.test.ts",
+    "src/lib/qr.fixtures.ts",
+    "src/lib/pix.ts",
+    "src/lib/pix.test.ts"
+  ]
+}

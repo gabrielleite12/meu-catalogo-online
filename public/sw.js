@@ -1,5 +1,5 @@
-// Service worker da Vitrine Zap: navegação offline, controle de versão e avisos push.
-const VERSION = "vitrinezap-v1.3";
+// Service worker do 0800: navegação offline, controle de versão e avisos push.
+const VERSION = "0800-v1.4";
 const SHELL = ["/offline.html", "/icons/icon-192.png"];
 
 self.addEventListener("install", (e) => {
@@ -59,9 +59,9 @@ self.addEventListener("fetch", (e) => {
 
 self.addEventListener("push", (e) => {
   let data = {};
-  try { data = e.data ? e.data.json() : {}; } catch { data = { title: "Vitrine Zap", body: e.data ? e.data.text() : "" }; }
+  try { data = e.data ? e.data.json() : {}; } catch { data = { title: "0800", body: e.data ? e.data.text() : "" }; }
   e.waitUntil(
-    self.registration.showNotification(data.title || "Vitrine Zap", {
+    self.registration.showNotification(data.title || "0800", {
       body: data.body || "",
       icon: "/icons/icon-192.png",
       badge: "/icons/badge-96.png",
