@@ -3,7 +3,8 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { supabaseServer } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import { botConnect, botPause, botStatus } from "@/lib/gaussbot";
+import { botConnect, botConfigurar, botPause, botStatus } from "@/lib/gaussbot";
+import { linkDoCatalogo } from "./configurar/actions";
 import { cancelSubscription, updateSubscription, createCustomer, createSubscription, openInvoiceUrl } from "@/lib/asaas";
 
 /** Confere que o usuário logado é o DONO da loja. O Gauss Bot confia na chave, então esta checagem é obrigatória. */
@@ -124,6 +125,8 @@ export async function conectarWhatsApp(_: QrState, fd: FormData): Promise<QrStat
   try {
     const telefone = String(fd.get("telefone") ?? "").replace(/\D/g, "") || undefined;
     const r = await botConnect(id, { telefone, nome: store.name, nivel });
+    const catalogo_url = await linkDoCatalogo(id);
+    if (catalogo_url) await botConfigurar(id, { config: { catalogo_url } }).catch(() => undefined); // o robô envia este link
     return { status: r.status, qr: r.qrcode_base64, pairing: r.pairing_code };
   } catch {
     return { erro: "O servidor do bot não respondeu agora. Tente de novo em instantes." };

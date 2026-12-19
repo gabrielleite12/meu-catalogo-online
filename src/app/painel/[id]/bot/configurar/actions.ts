@@ -55,6 +55,28 @@ export async function salvarNegocio(fd: FormData) {
   await aplicar(id, { config: { endereco: texto(fd, "endereco"), whatsapp_dono: texto(fd, "whatsapp_dono"), mensagens, agenda } }, "Dados e mensagens salvos.");
 }
 
+/** Endereço público do catálogo da loja (o robô envia este link ao cliente). */
+export async function linkDoCatalogo(storeId: string): Promise<string> {
+  const base = (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/\/$/, "");
+  const { data } = await supabaseAdmin().from("stores").select("slug").eq("id", storeId).maybeSingle();
+  return base && data?.slug ? `${base}/${data.slug}` : "";
+}
+
+/** Nome do atendente virtual, modalidade (texto / entende áudio / responde com voz) e IA de conversa. */
+export async function salvarAtendente(fd: FormData) {
+  const id = texto(fd, "store");
+  await donoComBot(id);
+  const modalidade = texto(fd, "modalidade") || "texto";
+  const catalogo_url = await linkDoCatalogo(id);
+  await aplicar(id, { config: {
+    atendente_nome: texto(fd, "atendente_nome"),
+    modalidade: modalidade as BotConfig["modalidade"],
+    catalogo_url,
+    ia: { ativa: fd.get("ia_ativa") === "on", instrucoes: texto(fd, "ia_instrucoes") },
+    pedidos: { avisos: fd.get("ped_avisos") === "on", avaliacao: fd.get("ped_aval") === "on" },
+  } }, "Atendente virtual salvo.");
+}
+
 export async function salvarMenu(fd: FormData) {
   const id = texto(fd, "store");
   const menu = [];

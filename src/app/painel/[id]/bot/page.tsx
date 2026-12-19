@@ -13,7 +13,7 @@ const ROTULO: Record<string, string> = {
 };
 
 interface Plano { codigo: string; nome: string; preco: number; max_produtos: number; bot_nivel: number }
-const NIVEL = ["", "Gauss Essencial", "Gauss Profissional"];
+const NIVEL = ["", "Gauss Essencial", "Gauss Profissional", "Gauss Premium"];
 
 export default async function PlanoPage({
   params,

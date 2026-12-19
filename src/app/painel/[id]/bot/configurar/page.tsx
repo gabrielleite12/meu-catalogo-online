@@ -4,7 +4,7 @@ import { supabaseServer } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { botFicha, botModelos, type BotFicha, type BotModelos } from "@/lib/gaussbot";
 import SubmitButton from "@/components/SubmitButton";
-import { aplicarModelo, salvarNegocio, salvarMenu, salvarItens, salvarHorarios, sincronizarCatalogo } from "./actions";
+import { aplicarModelo, salvarAtendente, salvarNegocio, salvarMenu, salvarItens, salvarHorarios, sincronizarCatalogo } from "./actions";
 
 const DIAS: [string, string][] = [["seg", "Segunda"], ["ter", "Terça"], ["qua", "Quarta"], ["qui", "Quinta"], ["sex", "Sexta"], ["sab", "Sábado"], ["dom", "Domingo"]];
 const MSGS: Record<string, string> = {
@@ -86,9 +86,42 @@ export default async function ConfigurarPage({
         <SubmitButton pendingText="Aplicando…" confirm="Aplicar o modelo? Substitui o menu, as mensagens e os itens atuais.">Aplicar modelo</SubmitButton>
       </form>
 
+      <form action={salvarAtendente} className="card" style={card}>
+        <input type="hidden" name="store" value={id} />
+        <h3>2. Atendente virtual</h3>
+        <p className="muted">É quem conversa com seus clientes no WhatsApp e envia o link do seu catálogo online.</p>
+        <label>Nome do atendente (ex.: Duda) <input name="atendente_nome" defaultValue={c.atendente_nome} maxLength={40} placeholder="Deixe em branco para “assistente virtual”" /></label>
+        <label>Como ele atende
+          <select name="modalidade" defaultValue={c.modalidade}>
+            {Object.entries(modelos.modalidades).map(([k, rot]) => {
+              const liberado = cap.modalidades.includes(k);
+              return <option key={k} value={k} disabled={!liberado}>{rot}{liberado ? "" : " 🔒 plano superior"}</option>;
+            })}
+          </select>
+        </label>
+        <label>
+          <input type="checkbox" name="ia_ativa" defaultChecked={c.ia.ativa} disabled={!cap.ia} />{" "}
+          Responder dúvidas com inteligência artificial (usa só os seus produtos, preços e horários){!cap.ia && " 🔒 Gauss Profissional"}
+        </label>
+        <label>Como ele deve falar (opcional)
+          <textarea name="ia_instrucoes" defaultValue={c.ia.instrucoes} rows={2} maxLength={800} disabled={!cap.ia}
+            placeholder="Ex.: Fale de forma descontraída. Não prometa desconto. Entrega só no centro." />
+        </label>
+        <label>
+          <input type="checkbox" name="ped_avisos" defaultChecked={c.pedidos?.avisos ?? true} />{" "}
+          Avisar o cliente no WhatsApp quando o pedido for aprovado, sair para entrega, for finalizado ou cancelado (e responder “cadê meu pedido?”)
+        </label>
+        <label>
+          <input type="checkbox" name="ped_aval" defaultChecked={c.pedidos?.avaliacao ?? true} />{" "}
+          Depois que o pedido for finalizado, pedir uma nota de 1 a 5 estrelas e um comentário. As estrelas aparecem na página da loja; o comentário só com a permissão do cliente
+        </label>
+        <p className="muted">Link do catálogo que o robô envia: <strong>{c.catalogo_url || "será preenchido ao salvar"}</strong></p>
+        <SubmitButton pendingText="Salvando…">Salvar atendente</SubmitButton>
+      </form>
+
       <form action={salvarNegocio} className="card" style={card}>
         <input type="hidden" name="store" value={id} />
-        <h3>2. Seu negócio e as mensagens</h3>
+        <h3>3. Seu negócio e as mensagens</h3>
         <label>Endereço <input name="endereco" defaultValue={c.endereco} maxLength={200} /></label>
         <label>WhatsApp do dono (recebe os avisos) <input name="whatsapp_dono" defaultValue={c.whatsapp_dono} inputMode="numeric" placeholder="11 99999-8888" /></label>
         {Object.entries(MSGS).filter(([k]) => k in c.mensagens && (profissional || !["agendamento_confirmado", "lembrete"].includes(k))).map(([k, rot]) => (
@@ -106,7 +139,7 @@ export default async function ConfigurarPage({
 
       <form action={salvarMenu} className="card" style={card}>
         <input type="hidden" name="store" value={id} />
-        <h3>3. Menu do WhatsApp</h3>
+        <h3>4. Menu do WhatsApp</h3>
         <p className="muted">Até 9 opções. O cliente responde com o número. Deixe o nome em branco para remover.</p>
         {menu.map((o, i) => (
           <div key={i} style={{ display: "grid", gridTemplateColumns: "2fr 2fr 3fr", gap: 8, marginBottom: 8 }}>
@@ -125,7 +158,7 @@ export default async function ConfigurarPage({
 
       <form action={salvarItens} className="card" style={card}>
         <input type="hidden" name="store" value={id} />
-        <h3>4. Produtos e serviços</h3>
+        <h3>5. Produtos e serviços</h3>
         <p className="muted">Até {cap.max_itens} itens. {profissional ? "Informe a duração (minutos) dos serviços que podem ser marcados." : ""} Deixe o nome em branco para remover.</p>
         {itens.map((it, i) => (
           <div key={i} style={{ display: "grid", gridTemplateColumns: "3fr 1fr 1fr 3fr auto", gap: 8, marginBottom: 8, alignItems: "center" }}>
@@ -149,7 +182,7 @@ export default async function ConfigurarPage({
 
       <form action={salvarHorarios} className="card" style={card}>
         <input type="hidden" name="store" value={id} />
-        <h3>5. Horário de funcionamento</h3>
+        <h3>6. Horário de funcionamento</h3>
         {DIAS.map(([d, rot]) => {
           const p = c.horarios[d] ?? [];
           return (
