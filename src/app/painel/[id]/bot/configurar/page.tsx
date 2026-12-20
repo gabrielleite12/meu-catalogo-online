@@ -4,6 +4,7 @@ import { supabaseServer } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { botFicha, botModelos, type BotFicha, type BotModelos } from "@/lib/gaussbot";
 import SubmitButton from "@/components/SubmitButton";
+import TestarRobo from "./TestarRobo";
 import { aplicarModelo, salvarAtendente, salvarNegocio, salvarMenu, salvarItens, salvarHorarios, sincronizarCatalogo } from "./actions";
 
 const DIAS: [string, string][] = [["seg", "Segunda"], ["ter", "Terça"], ["qua", "Quarta"], ["qui", "Quinta"], ["sex", "Sexta"], ["sab", "Sábado"], ["dom", "Domingo"]];
@@ -72,6 +73,12 @@ export default async function ConfigurarPage({
         </div>
       )}
 
+      <div className="card" style={card}>
+        <h3>Testar o robô</h3>
+        <p className="muted">Converse com o robô como um cliente. Usa o que está <strong>salvo</strong> abaixo (salve antes de testar mudanças) e não envia nada para o WhatsApp de ninguém. Se a foto não aparecer, o produto está sem foto ou a lista de itens ainda não foi sincronizada.</p>
+        <TestarRobo store={id} />
+      </div>
+
       <form action={aplicarModelo} className="card" style={card}>
         <input type="hidden" name="store" value={id} />
         <h3>1. Comece por um modelo pronto</h3>
@@ -124,6 +131,9 @@ export default async function ConfigurarPage({
         <h3>3. Seu negócio e as mensagens</h3>
         <label>Endereço <input name="endereco" defaultValue={c.endereco} maxLength={200} /></label>
         <label>WhatsApp do dono (recebe os avisos) <input name="whatsapp_dono" defaultValue={c.whatsapp_dono} inputMode="numeric" placeholder="11 99999-8888" /></label>
+        <label>Depois de chamar uma pessoa da equipe, o robô fica quieto por quantos minutos?
+          <input name="silencio_atendente_min" type="number" min={5} max={1440} defaultValue={c.silencio_atendente_min} />
+        </label>
         <h4>Pix</h4>
         <p className="muted">O cliente recebe o valor do pedido e o código “Pix Copia e Cola” quando pedir (ou quando o pedido for aprovado, se marcar abaixo). O dinheiro cai direto na sua conta; o robô só avisa você quando o cliente disser que pagou.</p>
         <label>Chave Pix <input name="pix_chave" defaultValue={c.pix?.chave ?? ""} maxLength={77} placeholder="CPF/CNPJ (só números), e-mail, +55 DDD número ou chave aleatória" /></label>
@@ -208,6 +218,18 @@ export default async function ConfigurarPage({
             </div>
           );
         })}
+        {profissional && (
+          <>
+            <h4>Regras para marcar horário</h4>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 8 }}>
+              <label>Um horário a cada (minutos)<input name="agenda_intervalo_min" type="number" min={5} max={240} defaultValue={c.agenda.intervalo_min} /></label>
+              <label>Antecedência mínima (minutos)<input name="agenda_antecedencia_min" type="number" min={0} max={10080} defaultValue={c.agenda.antecedencia_min} /></label>
+              <label>Mostrar quantos dias à frente<input name="agenda_dias_a_frente" type="number" min={1} max={90} defaultValue={c.agenda.dias_a_frente} /></label>
+              <label>Atendimentos ao mesmo tempo<input name="agenda_vagas_por_horario" type="number" min={1} max={20} defaultValue={c.agenda.vagas_por_horario} /></label>
+              <label>Máximo de horários por cliente<input name="agenda_max_por_cliente" type="number" min={1} max={20} defaultValue={c.agenda.max_por_cliente} /></label>
+            </div>
+          </>
+        )}
         {cap.datas_fechadas ? (
           <label>Datas fechadas (AAAA-MM-DD, separadas por vírgula)
             <input name="datas_fechadas" defaultValue={c.datas_fechadas.join(", ")} />

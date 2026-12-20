@@ -84,6 +84,16 @@ export const botConfigurar = (lojaId: string, patch: { segmento?: string; nome?:
 export const botAvisar = (lojaId: string, idEvento: string, texto: string, para?: string) =>
   call<{ ok: boolean }>("/mensagem", { loja_id: lojaId, tipo: "pedido", id_evento: idEvento, texto, ...(para ? { para } : {}) });
 
+/** Conversa de teste: o robô responde como no WhatsApp, mas nada é enviado a ninguém. */
+export interface BotTesteResposta { ok: boolean; respostas: string[]; fotos: string[]; anexos: string[]; avisos_dono: string[] }
+export const botTestar = (lojaId: string, p: { texto?: string; sessao: string; reiniciar?: boolean }) =>
+  call<BotTesteResposta>("/instancia/testar", { loja_id: lojaId, ...p });
+
+/** Horários marcados pelo robô (já sem os de teste e os cancelados). `inicio` e `fim` vêm como "AAAA-MM-DDTHH:MM". */
+export interface BotAgendamento { id: number; cliente: string; telefone: string; servico: string; inicio: string; fim: string; origem: string }
+export const botAgenda = (lojaId: string) =>
+  call<{ loja_id: string; agendamentos: BotAgendamento[] }>("/instancia/agenda", { loja_id: lojaId });
+
 export type PedidoEvento = "novo" | "aprovado" | "enviado" | "agendado" | "finalizado" | "cancelado" | "devolvido";
 export interface PedidoPayload {
   pedidoId: string;
