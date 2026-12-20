@@ -4,6 +4,8 @@ import { brl } from "@/lib/utils";
 import Link from "next/link";
 import { contratarPlano, cancelarPlano, mudarPlano } from "./actions";
 import BotConnect from "./BotConnect";
+import { cookies } from "next/headers";
+import { COOKIE_PLANO, normalizarPlano } from "@/lib/afiliados/config";
 
 const ROTULO: Record<string, string> = {
   pendente: "Aguardando o primeiro pagamento",
@@ -34,6 +36,10 @@ export default async function PlanoPage({
   const atual = lista.find((p) => p.codigo === sub?.plano);
   const emAndamento = !!sub && sub.status !== "cancelado";
   const comBotAtivo = sub?.status === "ativo" && (atual?.bot_nivel ?? 0) > 0;
+  // Veio de um link de venda de um plano específico (/r/CODIGO?p=plano)? Já deixa esse plano marcado.
+  const sugerido = normalizarPlano((await cookies()).get(COOKIE_PLANO)?.value);
+  const pagos = lista.filter((p) => p.preco > 0);
+  const marcado = pagos.some((p) => p.codigo === sugerido) ? sugerido : pagos[0]?.codigo;
 
   return (
     <div>
@@ -63,9 +69,9 @@ export default async function PlanoPage({
           <input type="hidden" name="store" value={id} />
           <fieldset style={{ border: 0, padding: 0, margin: "0 0 12px" }}>
             <legend>Plano</legend>
-            {lista.filter((p) => p.preco > 0).map((p, i) => (
+            {pagos.map((p) => (
               <label key={p.codigo} style={{ display: "block", margin: "6px 0" }}>
-                <input type="radio" name="plano" value={p.codigo} defaultChecked={i === 0} required />{" "}
+                <input type="radio" name="plano" value={p.codigo} defaultChecked={p.codigo === marcado} required />{" "}
                 <strong>{p.nome}</strong>: {brl(p.preco)}/mês, até {p.max_produtos} produtos{p.bot_nivel ? `, com ${NIVEL[p.bot_nivel]}` : ""}
               </label>
             ))}

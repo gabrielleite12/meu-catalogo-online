@@ -2,6 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { botConnect, botPause } from "@/lib/gaussbot";
+import { CARENCIA_DIAS } from "@/lib/afiliados/config";
 
 export const maxDuration = 60;
 
@@ -11,7 +12,7 @@ export const maxDuration = 60;
 interface Payload {
   id?: string;
   event?: string;
-  payment?: { id?: string; subscription?: string; status?: string };
+  payment?: { id?: string; subscription?: string; status?: string; value?: number };
   subscription?: { id?: string };
 }
 
@@ -61,6 +62,19 @@ export async function POST(req: NextRequest) {
     .from("assinaturas")
     .update({ status: alvo.status, ...(ativoAte ? { ativo_ate: ativoAte, fatura_url: null } : {}), updated_at: new Date().toISOString() })
     .eq("store_id", sub.store_id);
+
+  // Programa de afiliados: pagamento confirmado gera a comissão do afiliado do dono da loja; devolução cancela.
+  // Um erro aqui não pode barrar a ativação do plano (já gravada acima): fica no log, com o id do pagamento, para refazer.
+  const pagamento = body.payment?.id;
+  if (pagamento) {
+    const r =
+      alvo.status === "ativo"
+        ? await db.rpc("registrar_comissao", { p_store: sub.store_id, p_payment: pagamento, p_valor: Number(body.payment?.value ?? 0), p_carencia_dias: CARENCIA_DIAS })
+        : body.event === "PAYMENT_REFUNDED" || body.event === "PAYMENT_CHARGEBACK_REQUESTED"
+          ? await db.rpc("estornar_comissao", { p_payment: pagamento })
+          : null;
+    if (r?.error) console.error("afiliados: comissão não registrada", { pagamento, evento: body.event, erro: r.error.message });
+  }
 
   // Plano sem bot (só catálogo): o limite de produtos já se ajusta sozinho pelo status, nada a chamar.
   const plano = sub.planos as unknown as { bot_nivel: number } | null;

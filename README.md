@@ -23,6 +23,11 @@ Importe a pasta, cadastre as 5 variáveis do `.env.example` e publique.
 - **Catálogo público** (`/<slug>`): carrinho local e botão que abre `wa.me` com o pedido pronto.
 - **Busca** (`/`): por nome da loja, tipo de produto, cidade ou nome de produto.
 
+## Programa de afiliados
+Qualquer usuário logado vira afiliado em `/seja-afiliado` e ganha um código e links de venda `/r/CODIGO` (geral, Gauss Bot ou um plano específico: `?p=gauss` / `?p=<código do plano>`). O link guarda o código num cookie por 60 dias; ao entrar com o Google ou ao assinar um plano, o usuário fica ligado ao **primeiro** afiliado (nunca a si mesmo, nem quem já paga plano). Cada pagamento confirmado pelo Asaas gera uma comissão (20% por padrão, ajustável por afiliado) que fica 7 dias em carência (estorno cancela) e depois fica disponível. O repasse é manual, por Pix: em `/admin/afiliados` você faz o Pix e clica em *Marcei o Pix como feito*.
+- Banco: rode `supabase/migrations/020_afiliados.sql` **antes** de publicar o código (o webhook do Asaas passa a chamar `registrar_comissao`).
+- Painel do afiliado: `/afiliado`. Regras e valores (20%, 7 dias, mínimo de R$ 30 para repasse) ficam em `src/lib/afiliados/config.ts`.
+
 ## Notas
 - O refresh token do Google fica em `drive_tokens`, sem policy de RLS (só o service role acessa). Mantenha `SUPABASE_SERVICE_ROLE_KEY` apenas no servidor.
 - Pedidos: o estoque é reservado ao pedir. Fluxo: novo → enviado (em trânsito) → entregue (o cliente confirma em *Minha conta*, ou vira entregue sozinho em 7 dias). O dono pode combinar o **dia da entrega** (e a janela, ex.: "entre 14h e 18h"); o cliente é avisado por push e vê a data em *Minha conta*. O dono pode **aprovar** o pedido (novo → aprovado). Cancelar guarda quem cancelou, quando e o motivo, devolve o estoque e avisa a outra parte (o cliente cancela só pedido novo; a loja cancela novo, aprovado ou em trânsito). Devolver itens (aba Pedidos → *Devolução rápida*) devolve o estoque; itens com defeito podem ser descartados sem repor.

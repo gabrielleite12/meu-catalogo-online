@@ -32,6 +32,7 @@ export default async function SiteHeader() {
         <Link href="/ajuda">Como funciona</Link>
         <Link href="/gauss">Gauss Bot</Link>
         <Link href="/planos">Planos</Link>
+        <Link href="/seja-afiliado">Ganhe indicando</Link>
       </nav>
       {user ? (
         <details className="menu">
@@ -45,6 +46,7 @@ export default async function SiteHeader() {
             <Link href="/painel">🏬 Meus catálogos{pending > 0 && <span className="dot">{pending} novo(s)</span>}</Link>
             <Link href="/painel/novo">➕ Novo catálogo</Link>
             <Link href="/conta">👤 Minha conta e pedidos</Link>
+            <Link href="/afiliado">💰 Painel do afiliado</Link>
             <NotifyButton />
             <Link href="/ajuda">❓ Ajuda</Link>
             <form action={signOut}><button>↩ Sair</button></form>

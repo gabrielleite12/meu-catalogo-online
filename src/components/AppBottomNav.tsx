@@ -20,6 +20,11 @@ export default function AppBottomNav() {
     pathname.startsWith("/conta") ||
     pathname.startsWith("/login") ||
     pathname.startsWith("/ajuda") ||
+    pathname.startsWith("/planos") ||
+    pathname.startsWith("/gauss") ||
+    pathname.startsWith("/afiliado") ||
+    pathname.startsWith("/seja-afiliado") ||
+    pathname.startsWith("/r/") ||
     pathname.startsWith("/termos") ||
     pathname.startsWith("/privacidade");
 

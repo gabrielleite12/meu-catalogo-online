@@ -23,6 +23,7 @@ export default function Root({ children }: { children: React.ReactNode }) {
         <AppBottomNav />
         <footer className="foot">
           <Link href="/ajuda">Como funciona</Link>
+          <Link href="/seja-afiliado">Seja afiliado</Link>
           <Link href="/privacidade">Privacidade</Link>
           <Link href="/termos">Termos</Link>
         </footer>

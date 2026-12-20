@@ -1,3 +1,4 @@
+import Link from "next/link";
 import SiteHeader from "@/components/SiteHeader";
 import { exigirAdmin } from "@/lib/admin";
 
@@ -6,7 +7,13 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   return (
     <>
       <SiteHeader />
-      <main className="wrap">{children}</main>
+      <main className="wrap">
+        <nav style={{ display: "flex", gap: 16, marginBottom: 16 }}>
+          <Link href="/admin/assinantes">Assinantes</Link>
+          <Link href="/admin/afiliados">Afiliados</Link>
+        </nav>
+        {children}
+      </main>
     </>
   );
 }

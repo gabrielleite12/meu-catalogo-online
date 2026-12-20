@@ -6,6 +6,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { botConnect, botConfigurar, botPause, botStatus } from "@/lib/gaussbot";
 import { linkDoCatalogo } from "./configurar/actions";
 import { cancelSubscription, updateSubscription, createCustomer, createSubscription, openInvoiceUrl } from "@/lib/asaas";
+import { atribuirIndicacao } from "@/lib/afiliados/server";
 
 /** Confere que o usuário logado é o DONO da loja. O Gauss Bot confia na chave, então esta checagem é obrigatória. */
 async function donoDaLoja(storeId: string) {
@@ -38,6 +39,9 @@ export async function contratarPlano(fd: FormData) {
   if (atual && (atual.status === "ativo" || atual.status === "pendente" || atual.status === "inadimplente")) {
     back(id, "erro", "Esta loja já tem uma assinatura. Cancele antes de trocar de plano.");
   }
+
+  // Quem chegou por um link de afiliado e ainda não paga plano fica ligado a ele antes da 1ª cobrança.
+  await atribuirIndicacao(user.id);
 
   try {
     const customer = await createCustomer({ name: nome, cpfCnpj, email: user.email ?? "" });
