@@ -124,6 +124,18 @@ export default async function ConfigurarPage({
         <h3>3. Seu negócio e as mensagens</h3>
         <label>Endereço <input name="endereco" defaultValue={c.endereco} maxLength={200} /></label>
         <label>WhatsApp do dono (recebe os avisos) <input name="whatsapp_dono" defaultValue={c.whatsapp_dono} inputMode="numeric" placeholder="11 99999-8888" /></label>
+        <h4>Pix</h4>
+        <p className="muted">O cliente recebe o valor do pedido e o código “Pix Copia e Cola” quando pedir (ou quando o pedido for aprovado, se marcar abaixo). O dinheiro cai direto na sua conta; o robô só avisa você quando o cliente disser que pagou.</p>
+        <label>Chave Pix <input name="pix_chave" defaultValue={c.pix?.chave ?? ""} maxLength={77} placeholder="CPF/CNPJ (só números), e-mail, +55 DDD número ou chave aleatória" /></label>
+        <label>Nome de quem recebe (aparece no banco, até 25 letras) <input name="pix_nome" defaultValue={c.pix?.nome ?? ""} maxLength={25} /></label>
+        <label>Cidade (até 15 letras) <input name="pix_cidade" defaultValue={c.pix?.cidade ?? ""} maxLength={15} /></label>
+        <label>
+          <input type="checkbox" name="pix_ao_aprovar" defaultChecked={c.pix?.ao_aprovar ?? false} />{" "}
+          Mandar o Pix automaticamente quando eu aprovar o pedido no painel
+        </label>
+        <h4>Pessoas que o robô ignora</h4>
+        <p className="muted">Estes números nunca recebem resposta, aviso de pedido, lembrete nem pedido de avaliação, e você não é avisado das mensagens deles. Um número por linha, com DDD (família, fornecedores, amigos).</p>
+        <label>Números ignorados <textarea name="ignorados" defaultValue={(c.ignorados ?? []).join("\n")} rows={3} placeholder={"11 99999-8888\n21 98888-7777"} /></label>
         {Object.entries(MSGS).filter(([k]) => k in c.mensagens && (profissional || !["agendamento_confirmado", "lembrete"].includes(k))).map(([k, rot]) => (
           <label key={k}>{rot}<textarea name={`msg_${k}`} defaultValue={c.mensagens[k]} rows={2} maxLength={1000} /></label>
         ))}
@@ -163,6 +175,7 @@ export default async function ConfigurarPage({
         {itens.map((it, i) => (
           <div key={i} style={{ display: "grid", gridTemplateColumns: "3fr 1fr 1fr 3fr auto", gap: 8, marginBottom: 8, alignItems: "center" }}>
             <input type="hidden" name={`id_${i}`} defaultValue={it?.id ?? ""} />
+            <input type="hidden" name={`foto_${i}`} defaultValue={it?.foto_url ?? ""} />
             <input name={`nome_${i}`} defaultValue={it?.nome ?? ""} placeholder="Nome" maxLength={80} />
             <input name={`preco_${i}`} defaultValue={it?.preco ?? ""} placeholder="Preço" inputMode="decimal" />
             {profissional ? <input name={`duracao_${i}`} defaultValue={it?.duracao_min || ""} placeholder="Minutos" inputMode="numeric" /> : <input name={`duracao_${i}`} type="hidden" defaultValue={0} />}
@@ -176,7 +189,7 @@ export default async function ConfigurarPage({
       <form action={sincronizarCatalogo} className="card" style={card}>
         <input type="hidden" name="store" value={id} />
         <h3>Usar os produtos do meu catálogo</h3>
-        <p className="muted">Copia os produtos ativos (nome, preço e descrição) para o robô. Os serviços com duração são mantidos.</p>
+        <p className="muted">Copia os produtos ativos (nome, preço, descrição, opções como cor e tamanho, e a primeira foto) para o robô. Quando o cliente descrever um produto (“tem o Mizuno branco?”), ele responde com a foto e o preço. Os serviços com duração são mantidos. Rode de novo sempre que mudar o catálogo.</p>
         <SubmitButton pendingText="Sincronizando…" confirm="Substituir os produtos do robô pelos do catálogo?">Sincronizar catálogo</SubmitButton>
       </form>
 

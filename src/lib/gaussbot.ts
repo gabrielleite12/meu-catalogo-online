@@ -10,7 +10,7 @@ export interface BotStatus {
 }
 
 export interface MenuItem { titulo: string; acao: string; texto: string }
-export interface BotItem { id?: string; nome: string; preco: number | null; descricao: string; duracao_min: number; disponivel: boolean }
+export interface BotItem { id?: string; nome: string; preco: number | null; descricao: string; duracao_min: number; disponivel: boolean; foto_url?: string }
 export interface BotConfig {
   endereco: string;
   whatsapp_dono: string;
@@ -19,6 +19,9 @@ export interface BotConfig {
   catalogo_url: string;
   ia: { ativa: boolean; instrucoes: string };
   pedidos: { avisos: boolean; avaliacao: boolean };
+  pix: { chave: string; nome: string; cidade: string; ao_aprovar: boolean };
+  /** Números que o robô nunca atende nem avisa (DDI + DDD + número). */
+  ignorados: string[];
   mensagens: Record<string, string>;
   menu: MenuItem[];
   itens: BotItem[];
