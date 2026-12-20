@@ -8,7 +8,7 @@ export default async function PainelLayout({ children }: { children: React.React
   return (
     <>
       <SiteHeader />
-      <main className="wrap">{children}</main>
+      <main className="wrap wide">{children}</main>
     </>
   );
 }

@@ -1,4 +1,5 @@
 "use client";
+import Caramelo from "@/components/Caramelo";
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import VoiceSearchButton from "@/components/VoiceSearchButton";
@@ -18,7 +19,7 @@ export default function GlobalChatbot() {
     {
       id: "welcome",
       sender: "bot",
-      text: "Olá! 👋 Sou a Aprile, sua assistente de busca do Vitrine Zap. Me diga o que você está procurando (roupas, calçados, produtos ou sua cidade) e te indico as melhores lojas!",
+      text: "Au au! 🐶 Eu sou o Caramelo, seu assistente de busca do 0800. Me diga o que você está procurando (roupas, calçados, comida, serviços ou sua cidade) e eu farejo as melhores lojas para você!",
     },
   ]);
 
@@ -34,7 +35,7 @@ export default function GlobalChatbot() {
     }
   }, [messages, isOpen]);
 
-  // Abre a Aprile quando solicitado pelo menu tipo app
+  // Abre o Caramelo quando solicitado pelo menu tipo app
   useEffect(() => {
     const handleOpen = () => setIsOpen(true);
     window.addEventListener("vz-open-agent", handleOpen);
@@ -104,13 +105,13 @@ export default function GlobalChatbot() {
           type="button"
           onClick={() => setIsOpen(true)}
           className="chatbot-launcher global-launcher"
-          aria-label="Falar com Aprile - Vitrine Zap"
+          aria-label="Falar com o Caramelo, assistente de busca do 0800"
         >
           <div className="chatbot-launcher-avatar global-vz-avatar">
-            <span className="vz-logo-text">VZ</span>
+            <Caramelo />
           </div>
           <span className="chatbot-launcher-badge">IA</span>
-          <span className="chatbot-launcher-text">Aprile · Busca IA</span>
+          <span className="chatbot-launcher-text">Caramelo · Busca IA</span>
           <span className="beta-badge">BETA</span>
         </button>
       )}
@@ -121,12 +122,12 @@ export default function GlobalChatbot() {
           <div className="chatbot-header">
             <div className="chatbot-header-info">
               <div className="chatbot-header-avatar global global-vz-avatar">
-                <span className="vz-logo-text">VZ</span>
+                <Caramelo hop />
               </div>
               <div>
-                <strong>Aprile <span className="beta-badge">BETA</span></strong>
+                <strong>Caramelo <span className="beta-badge">BETA</span></strong>
                 <span className="chatbot-header-status">
-                  <span className="status-dot" /> Vitrine Zap · Assistente Oficial
+                  <span className="status-dot" /> 0800 · Assistente Oficial
                 </span>
               </div>
             </div>
@@ -163,7 +164,7 @@ export default function GlobalChatbot() {
           <div className="chatbot-input-bar">
             <VoiceSearchButton
               className="chatbot-tool-btn chatbot-voice-btn"
-              title="Falar por voz (envia direto para a Aprile)"
+              title="Falar por voz (envia direto para o Caramelo)"
               onTranscript={(text) => {
                 setInput(text);
               }}

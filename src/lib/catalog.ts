@@ -20,7 +20,7 @@ export function priceLabel(p: Product) {
   const prices = (vs.length ? vs.map((v) => priceOf(p, v)) : [priceOf(p)]).filter((x): x is number => x != null);
   if (!prices.length) return "Sob consulta";
   const min = Math.min(...prices), max = Math.max(...prices);
-  return min === max ? brl(min) : `a partir de ${brl(min)}`;
+  return min === max && !p.price_from ? brl(min) : `a partir de ${brl(min)}`;
 }
 
 const looksNumber = (a: string[]) => a.length > 0 && a.every((x) => /^\d+([.,]\d+)?$/.test(x));

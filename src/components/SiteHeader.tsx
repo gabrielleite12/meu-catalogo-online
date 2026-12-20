@@ -23,15 +23,17 @@ export default async function SiteHeader() {
 
   return (
     <header className="top">
-      <Link href="/" className="logo" aria-label="Vitrine Zap — página inicial">
+      <Link href="/" className="logo" aria-label="0800 — página inicial">
         <img src="/icons/icon-192.png" alt="" width={34} height={34} />
-        <span className="lw">Vitrine<b>Zap</b></span>
+        <span className="lw">0800</span>
       </Link>
       <nav>
         <Link href="/">Buscar lojas</Link>
+        <Link href="/lojistas">Para lojistas</Link>
         <Link href="/ajuda">Como funciona</Link>
         <Link href="/gauss">Gauss Bot</Link>
         <Link href="/planos">Planos</Link>
+        <Link href="/seja-afiliado">Ganhe indicando</Link>
       </nav>
       {user ? (
         <details className="menu">
@@ -45,6 +47,7 @@ export default async function SiteHeader() {
             <Link href="/painel">🏬 Meus catálogos{pending > 0 && <span className="dot">{pending} novo(s)</span>}</Link>
             <Link href="/painel/novo">➕ Novo catálogo</Link>
             <Link href="/conta">👤 Minha conta e pedidos</Link>
+            <Link href="/afiliado">💰 Painel do afiliado</Link>
             <NotifyButton />
             <Link href="/ajuda">❓ Ajuda</Link>
             <form action={signOut}><button>↩ Sair</button></form>

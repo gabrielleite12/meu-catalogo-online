@@ -8,3 +8,4 @@ tsconfig.tsbuildinfo
 .vercel
 supabase/.temp
 .qa
+.test-build

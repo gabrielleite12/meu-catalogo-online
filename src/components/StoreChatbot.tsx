@@ -200,7 +200,7 @@ export default function StoreChatbot({ slug, storeName, logoUrl, products }: Sto
               <div>
                 <strong>{storeName} <span className="beta-badge">BETA</span></strong>
                 <span className="chatbot-header-status">
-                  <span className="status-dot" /> Atendente Virtual Vitrine Zap
+                  <span className="status-dot" /> Atendente Virtual 0800
                 </span>
               </div>
             </div>

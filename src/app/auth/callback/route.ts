@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { supabaseServer } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { safeNext } from "@/lib/utils";
+import { atribuirIndicacao } from "@/lib/afiliados/server";
 
 export async function GET(req: Request) {
   const { searchParams, origin } = new URL(req.url);
@@ -23,5 +24,7 @@ export async function GET(req: Request) {
       .from("drive_tokens")
       .upsert({ user_id: data.session.user.id, refresh_token: refresh, updated_at: new Date().toISOString() });
   }
+  // Veio por um link de afiliado (/r/CODIGO)? Liga este usuário ao afiliado; o banco aplica as regras.
+  await atribuirIndicacao(data.session.user.id);
   return NextResponse.redirect(`${origin}${next}`);
 }

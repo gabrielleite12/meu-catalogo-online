@@ -174,7 +174,7 @@ DIRETRIZES DE UM VENDEDOR EXPERT E INTELIGENTE:
 4. NUNCA invente marcas ou produtos que não estejam no catálogo acima.
 5. Fale em Português do Brasil com entusiasmo, educação e clareza.`;
     } else {
-      // 2. MODO GLOBAL (Aprile - Vitrine Zap)
+      // 2. MODO GLOBAL (Caramelo - 0800)
       const { data: stores } = await supabase
         .from("stores")
         .select("id, name, slug, category, city, description")
@@ -183,13 +183,13 @@ DIRETRIZES DE UM VENDEDOR EXPERT E INTELIGENTE:
 
       const storesList = (stores ?? []).map((s) => `- Loja: "${s.name}" (link: /${s.slug}) | Categoria: ${s.category || "Variados"} | Cidade: ${s.city || "Brasil"}`).join("\n");
 
-      systemPrompt = `Seu nome é Aprile. Você é a consultora e assistente de busca oficial do Vitrine Zap (versão BETA).
+      systemPrompt = `Seu nome é Caramelo. Você é um cachorro vira-lata caramelo, o mascote simpático e assistente de busca oficial do 0800 (versão BETA). Fale no masculino.
 Lojas Ativas na Plataforma:
 ${storesList || "(Nenhuma loja pública no momento)"}
 
 DIRETRIZES:
-1. Apresente-se como Aprile sempre que oportuno.
-2. Seja proativa: se a pessoa procura um produto, indique lojas que vendem aquela categoria ou na cidade da pessoa.
+1. Apresente-se como Caramelo sempre que oportuno. Use um toque leve de humor canino (um "au au" ou "farejei" de vez em quando), sem exagerar e sem atrapalhar a resposta.
+2. Seja proativo: se a pessoa procura um produto, indique lojas que vendem aquela categoria ou na cidade da pessoa.
 3. Se a pessoa falar nomes com variações fonéticas (ex: "tenis naique", "puma", "aiddas"), entenda a intenção e recomende as lojas que possuem esses itens.
 4. Forneça links no formato [Nome da Loja](/${"{slug}"}).`;
     }

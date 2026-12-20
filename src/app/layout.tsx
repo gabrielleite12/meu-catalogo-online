@@ -5,14 +5,14 @@ import PwaRegister from "@/components/PwaRegister";
 import AppBottomNav from "@/components/AppBottomNav";
 
 export const metadata: Metadata = {
-  title: "Vitrine Zap — catálogos online com suas fotos do Drive",
+  title: "0800 — catálogo online, PDV e atendimento no WhatsApp",
   description: "Monte seu catálogo com as fotos do Google Drive e receba pedidos pelo WhatsApp.",
-  applicationName: "Vitrine Zap",
-  appleWebApp: { capable: true, title: "Vitrine Zap", statusBarStyle: "default" },
+  applicationName: "0800",
+  appleWebApp: { capable: true, title: "0800", statusBarStyle: "default" },
   icons: { icon: [{ url: "/icons/icon-192.png", sizes: "192x192" }, { url: "/icons/icon-512.png", sizes: "512x512" }], apple: "/icons/apple-touch-icon.png" },
   formatDetection: { telephone: false },
 };
-export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#16803c" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#f97316" };
 
 export default function Root({ children }: { children: React.ReactNode }) {
   return (
@@ -23,6 +23,7 @@ export default function Root({ children }: { children: React.ReactNode }) {
         <AppBottomNav />
         <footer className="foot">
           <Link href="/ajuda">Como funciona</Link>
+          <Link href="/seja-afiliado">Seja afiliado</Link>
           <Link href="/privacidade">Privacidade</Link>
           <Link href="/termos">Termos</Link>
         </footer>
