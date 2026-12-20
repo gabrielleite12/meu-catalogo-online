@@ -114,7 +114,7 @@ export default function PwaRegister() {
     } catch {}
   };
 
-  const showInstall = !hidden && (evt || ios || late) && !path.startsWith("/login") && !path.includes("/p/");
+  const showInstall = !hidden && (evt || ios || late) && !path.startsWith("/login") && !path.startsWith("/lojistas") && !path.includes("/mesa/") && !path.includes("/p/");
 
   return (
     <>
@@ -143,7 +143,7 @@ export default function PwaRegister() {
         <div className="install" role="dialog" aria-label="Instalar o app">
           <img src="/icons/icon-192.png" alt="" width={44} height={44} />
           <div className="it">
-            <b>Instale a Vitrine Zap</b>
+            <b>Instale o 0800</b>
             <small>
               {evt
                 ? "Abra como um app, com avisos de pedidos."

@@ -1,10 +1,10 @@
-# Expositor — catálogos online com fotos do Google Drive
+# 0800 — catálogo online, PDV e atendimento no WhatsApp
 
 Next.js 15 + Supabase (login e banco) + Google Drive (fotos) + Vercel. As fotos **não ficam no seu banco**: o app guarda só o ID do arquivo no Drive e entrega uma miniatura em cache.
 
 ## Configuração (uma vez)
 
-1. **Supabase**: crie o projeto e rode **todos** os arquivos de `supabase/migrations/` em ordem (001 a 012) no SQL Editor. Ao atualizar o app, rode as migrações novas **antes** de publicar o código.
+1. **Supabase**: crie o projeto e rode **todos** os arquivos de `supabase/migrations/` em ordem numérica (001 em diante, incluindo 016 a 019) no SQL Editor. Todas são idempotentes. Ao atualizar o app, rode as migrações novas **antes** de publicar o código.
 2. **Google Cloud**: crie um OAuth Client (Web). Ative a *Google Drive API*. Em *Authorized redirect URIs* coloque `https://iqwfhendcawwilbojqwz.supabase.co/auth/v1/callback`. Tela de consentimento: adicione o escopo `drive.readonly`.
 3. **Supabase → Authentication → Providers → Google**: cole Client ID e Secret. Em *URL Configuration*, adicione `http://localhost:3000/**` e o domínio da Vercel em Redirect URLs.
 4. Copie `.env.example` para `.env.local` e preencha.
@@ -27,6 +27,13 @@ Importe a pasta, cadastre as 5 variáveis do `.env.example` e publique.
 Qualquer usuário logado vira afiliado em `/seja-afiliado` e ganha um código e links de venda `/r/CODIGO` (geral, Gauss Bot ou um plano específico: `?p=gauss` / `?p=<código do plano>`). O link guarda o código num cookie por 60 dias; ao entrar com o Google ou ao assinar um plano, o usuário fica ligado ao **primeiro** afiliado (nunca a si mesmo, nem quem já paga plano). Cada pagamento confirmado pelo Asaas gera uma comissão (20% por padrão, ajustável por afiliado) que fica 7 dias em carência (estorno cancela) e depois fica disponível. O repasse é manual, por Pix: em `/admin/afiliados` você faz o Pix e clica em *Marcei o Pix como feito*.
 - Banco: rode `supabase/migrations/020_afiliados.sql` **antes** de publicar o código (o webhook do Asaas passa a chamar `registrar_comissao`).
 - Painel do afiliado: `/afiliado`. Regras e valores (20%, 7 dias, mínimo de R$ 30 para repasse) ficam em `src/lib/afiliados/config.ts`.
+
+## Módulos novos (PDV, Salão e mesas, Gauss, promoção)
+- **PDV / gestão** (`/painel/<loja>/balcao`, `fichas`, `insumos`, `gastos`, `negocio`, `modelos`): vendas de balcão (retirada, entrega, troco, Pix, leitor de código de barras), receitas com fator de conversão, entrada de estoque com custo médio, gastos fixos e lucro. O cliente pode ver a receita, nunca o custo.
+- **Salão e mesas** (`/painel/<loja>/mesas`, `cozinha`; cliente em `/<slug>/mesa/<token>`): QR por mesa, cozinha, chamar garçom, conta com taxa de serviço e Pix.
+- **Atendimentos do Gauss** (`/painel/<loja>/atendimentos`): caixa de entrada estilo WhatsApp Web. Precisa que o servidor do robô envie as mensagens para o site: veja `docs/gauss-conversas.md`.
+- **Página de apresentação** (`/lojistas`), **pedidos de chatbot sob medida** e **promoção das 5 primeiras vagas** (`/admin/chatbots`, `/admin/promocao`): veja `docs/ofertas.md`.
+- Testes: `npm test` (cálculo de custos, gerador de QR Code comparado módulo a módulo com a biblioteca `qrcode` do Python, Pix copia e cola).
 
 ## Notas
 - O refresh token do Google fica em `drive_tokens`, sem policy de RLS (só o service role acessa). Mantenha `SUPABASE_SERVICE_ROLE_KEY` apenas no servidor.

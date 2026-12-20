@@ -2,15 +2,15 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Vitrine Zap — catálogos online",
-    short_name: "Vitrine Zap",
+    name: "0800 — catálogo, PDV e atendimento",
+    short_name: "0800",
     description: "Catálogos online, pedidos pelo WhatsApp e controle de entregas.",
     start_url: "/?source=pwa",
     scope: "/",
     display: "standalone",
     orientation: "portrait",
-    background_color: "#ffffff",
-    theme_color: "#16803c",
+    background_color: "#f3f4f6",
+    theme_color: "#f97316",
     lang: "pt-BR",
     categories: ["shopping", "business"],
     icons: [

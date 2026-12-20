@@ -23,12 +23,13 @@ export default async function SiteHeader() {
 
   return (
     <header className="top">
-      <Link href="/" className="logo" aria-label="Vitrine Zap — página inicial">
+      <Link href="/" className="logo" aria-label="0800 — página inicial">
         <img src="/icons/icon-192.png" alt="" width={34} height={34} />
-        <span className="lw">Vitrine<b>Zap</b></span>
+        <span className="lw">0800</span>
       </Link>
       <nav>
         <Link href="/">Buscar lojas</Link>
+        <Link href="/lojistas">Para lojistas</Link>
         <Link href="/ajuda">Como funciona</Link>
         <Link href="/gauss">Gauss Bot</Link>
         <Link href="/planos">Planos</Link>

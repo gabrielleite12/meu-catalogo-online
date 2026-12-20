@@ -26,7 +26,8 @@ export default function AppBottomNav() {
     pathname.startsWith("/seja-afiliado") ||
     pathname.startsWith("/r/") ||
     pathname.startsWith("/termos") ||
-    pathname.startsWith("/privacidade");
+    pathname.startsWith("/privacidade") ||
+    pathname.startsWith("/lojistas");
 
   const isStore = !isGlobalRoute && parts.length > 0;
   const storeSlug = isStore ? parts[0] : "";
@@ -63,7 +64,7 @@ export default function AppBottomNav() {
   }, [isStore, storeSlug]);
 
   // Se estiver na tela de login, não exibe o menu para manter foco total
-  if (pathname.startsWith("/login")) {
+  if (pathname.startsWith("/login") || pathname.startsWith("/lojistas") || /^\/[^/]+\/mesa\//.test(pathname)) {
     return null;
   }
 
@@ -135,7 +136,7 @@ export default function AppBottomNav() {
             href="/"
             onClick={(e) => handleHomeClick(e, "/")}
             className={`nav-item ${isSiteHome ? "active" : ""}`}
-            title="Página inicial Vitrine Zap"
+            title="Página inicial 0800"
           >
             <span className="nav-icon">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -180,28 +181,24 @@ export default function AppBottomNav() {
           </Link>
         )}
 
-        {/* Item 3: Agente de IA (Atendente na loja ou Aprile no Marketplace) */}
+        {/* Item 3: Agente de IA (Atendente na loja ou Caramelo no Marketplace) */}
         <button
           type="button"
           onClick={handleAgentClick}
           className="nav-item nav-item-agent"
-          title={isStore ? "Abrir Atendente IA da loja" : "Falar com Aprile - Busca IA"}
+          title={isStore ? "Abrir Atendente IA da loja" : "Falar com o Caramelo - Busca IA"}
         >
           <span className="nav-icon agent-icon-wrap">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M12 2v2" />
-              <path d="M12 20v2" />
-              <path d="m4.93 4.93 1.41 1.41" />
-              <path d="m17.66 17.66 1.41 1.41" />
-              <path d="M2 12h2" />
-              <path d="M20 12h2" />
-              <path d="m6.34 17.66-1.41 1.41" />
-              <path d="m19.07 4.93-1.41 1.41" />
-              <circle cx="12" cy="12" r="4" />
+              <circle cx="5" cy="10.5" r="1.8" />
+              <circle cx="9" cy="6.5" r="1.8" />
+              <circle cx="15" cy="6.5" r="1.8" />
+              <circle cx="19" cy="10.5" r="1.8" />
+              <path d="M12 12.5c-3 0-5.2 2.6-5.2 4.6 0 1.5 1.2 2.4 2.7 2.4 1 0 1.5-.5 2.5-.5s1.5.5 2.5.5c1.5 0 2.7-.9 2.7-2.4 0-2-2.2-4.6-5.2-4.6z" />
             </svg>
             <span className="nav-agent-beta">BETA</span>
           </span>
-          <span className="nav-label">{isStore ? "Atendente" : "Aprile IA"}</span>
+          <span className="nav-label">{isStore ? "Atendente" : "Caramelo"}</span>
         </button>
 
         {/* Item 4: Carrinho (se estiver em loja) ou Pedidos (se global) */}
