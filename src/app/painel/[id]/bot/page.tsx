@@ -85,7 +85,10 @@ export default async function PlanoPage({
       {comBotAtivo && (
         <div className="card" style={{ padding: "14px 18px", marginBottom: 16 }}>
           <h3>Seu robô: {NIVEL[atual!.bot_nivel]}</h3>
-          <p><Link className="btn" href={`/painel/${id}/bot/configurar`}>Configurar o robô</Link></p>
+          <p>
+            <Link className="btn" href={`/painel/${id}/bot/configurar`}>Configurar o robô</Link>{" "}
+            {(atual?.bot_nivel ?? 0) >= 2 && <Link className="btn" href={`/painel/${id}/bot/agenda`}>Ver a agenda do robô</Link>}
+          </p>
           <h3>Conectar o WhatsApp da loja</h3>
           <BotConnect store={id} />
         </div>
