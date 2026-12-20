@@ -28,4 +28,4 @@ export async function middleware(req: NextRequest) {
   return res;
 }
 
-export const config = { matcher: ["/painel/:path*", "/conta/:path*"] };
+export const config = { matcher: ["/painel/:path*", "/conta/:path*", "/admin/:path*"] };

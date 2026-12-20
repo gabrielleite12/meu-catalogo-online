@@ -2,6 +2,7 @@
 import webpush from "web-push";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { brlFmt, fmtDeliveryDate } from "@/lib/orders";
+import { notifyBotCustomer } from "@/lib/notifyBotCustomer";
 
 export type Payload = { title: string; body: string; url: string; tag?: string };
 export type OrderEvent = "placed" | "approved" | "shipped" | "scheduled" | "delivered_by_owner" | "delivered_by_customer" | "canceled_by_owner" | "canceled_by_customer" | "returned";
@@ -39,8 +40,13 @@ type OrderRow = {
   delivery_date: string | null; delivery_note: string | null; cancel_reason: string | null; stores: { name: string; owner_id: string } | null;
 };
 
-/** Monta e envia o aviso certo para o dono ou para o cliente, conforme o que aconteceu no pedido. */
+/** Avisa (push no celular e WhatsApp pelo Gauss Bot) conforme o que aconteceu no pedido. Um não depende do outro. */
 export async function notifyOrder(orderId: string, event: OrderEvent) {
+  await Promise.allSettled([notifyPush(orderId, event), notifyBotCustomer(orderId, event)]);
+}
+
+/** Monta e envia o aviso push certo para o dono ou para o cliente. */
+async function notifyPush(orderId: string, event: OrderEvent) {
   if (!init()) return;
   try {
     const { data } = await supabaseAdmin().from("orders")

@@ -13,6 +13,7 @@ export default function StoreTabs({ id, pending }: { id: string; pending: number
     { href: `${base}/importar`, label: "Importar" },
     { href: `${base}/fretes`, label: "Fretes" },
     { href: `${base}/vendedores`, label: "Vendedores" },
+    { href: `${base}/bot`, label: "Plano e Bot" },
     { href: `${base}/pedidos`, label: "Pedidos", badge: pending },
   ];
   return (
